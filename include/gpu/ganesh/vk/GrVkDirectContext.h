@@ -10,6 +10,7 @@
 
 #include "include/core/SkRefCnt.h"
 #include "include/private/base/SkAPI.h"
+#include "include/private/gpu/vk/SkiaVulkan.h"
 
 class GrDirectContext;
 struct GrContextOptions;
@@ -28,6 +29,16 @@ namespace GrDirectContexts {
 SK_API sk_sp<GrDirectContext> MakeVulkan(const skgpu::VulkanBackendContext&,
                                          const GrContextOptions&);
 SK_API sk_sp<GrDirectContext> MakeVulkan(const skgpu::VulkanBackendContext&);
+
+/**
+ * Returns Skia's currently active primary VkCommandBuffer (flushing any queued barriers) so
+ * callers can record self-contained Vulkan render passes inline without extra vkQueueSubmit calls.
+ * Must be paired with EndVulkanExternalRecording() when non-null.
+ */
+SK_API VkCommandBuffer BeginVulkanExternalRecording(GrDirectContext*);
+SK_API void EndVulkanExternalRecording(GrDirectContext*,
+                                       void (*finishedProc)(void*) = nullptr,
+                                       void* finishedContext = nullptr);
 }
 
 #endif

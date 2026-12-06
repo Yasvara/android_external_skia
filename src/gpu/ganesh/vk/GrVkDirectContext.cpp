@@ -11,7 +11,9 @@
 #include "include/gpu/ganesh/GrContextThreadSafeProxy.h"
 #include "include/gpu/ganesh/GrDirectContext.h"
 #include "include/gpu/ganesh/GrTypes.h"
+#include "src/gpu/RefCntedCallback.h"
 #include "src/gpu/ganesh/GrDirectContextPriv.h"
+#include "src/gpu/ganesh/vk/GrVkCommandBuffer.h"
 #include "src/gpu/ganesh/vk/GrVkContextThreadSafeProxy.h"
 #include "src/gpu/ganesh/vk/GrVkGpu.h"
 
@@ -33,5 +35,37 @@ sk_sp<GrDirectContext> MakeVulkan(const skgpu::VulkanBackendContext& backendCont
     }
 
     return direct;
+}
+
+VkCommandBuffer BeginVulkanExternalRecording(GrDirectContext* ctx) {
+    if (!ctx || ctx->abandoned() || ctx->backend() != GrBackendApi::kVulkan) {
+        return VK_NULL_HANDLE;
+    }
+    auto* gpu = static_cast<GrVkGpu*>(ctx->priv().getGpu());
+    GrVkPrimaryCommandBuffer* cb = gpu ? gpu->currentCommandBuffer() : nullptr;
+    return cb ? cb->beginExternalRecording(gpu) : VK_NULL_HANDLE;
+}
+
+void EndVulkanExternalRecording(GrDirectContext* ctx,
+                                void (*finishedProc)(void*),
+                                void* finishedContext) {
+    if (!ctx || ctx->abandoned() || ctx->backend() != GrBackendApi::kVulkan) {
+        if (finishedProc) {
+            finishedProc(finishedContext);
+        }
+        return;
+    }
+    auto* gpu = static_cast<GrVkGpu*>(ctx->priv().getGpu());
+    GrVkPrimaryCommandBuffer* cb = gpu ? gpu->currentCommandBuffer() : nullptr;
+    if (!cb) {
+        if (finishedProc) {
+            finishedProc(finishedContext);
+        }
+        return;
+    }
+    cb->endExternalRecording();
+    if (finishedProc) {
+        cb->addFinishedProc(skgpu::RefCntedCallback::Make(finishedProc, finishedContext));
+    }
 }
 }  // namespace GrDirectContexts

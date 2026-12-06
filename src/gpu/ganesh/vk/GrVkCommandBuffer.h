@@ -343,6 +343,20 @@ public:
 
     void recycleSecondaryCommandBuffers(GrVkCommandPool* cmdPool);
 
+    // Inline external recording hook for zero-extra-submit Vulkan passes (e.g. RenderEngine blur).
+    VkCommandBuffer beginExternalRecording(const GrVkGpu* gpu) {
+        if (!fIsActive || fActiveRenderPass != nullptr) {
+            return VK_NULL_HANDLE;
+        }
+        this->submitPipelineBarriers(gpu);
+        return fCmdBuffer;
+    }
+
+    void endExternalRecording() {
+        fHasWork = true;
+        this->invalidateState();
+    }
+
 private:
     explicit GrVkPrimaryCommandBuffer(VkCommandBuffer cmdBuffer)
         : INHERITED(cmdBuffer)
