@@ -31,6 +31,10 @@
 #define SK_CODEC_DECODES_PNG_WITH_LIBPNG
 #endif
 
+#ifndef SK_CODEC_DECODES_PNG_WITH_RUST
+#define SK_CODEC_DECODES_PNG_WITH_RUST
+#endif
+
 #ifndef SK_CODEC_DECODES_RAW
 #define SK_CODEC_DECODES_RAW
 #endif
@@ -55,8 +59,16 @@
 #define SK_CODEC_ENCODES_PNG_WITH_LIBPNG
 #endif
 
+#ifndef SK_CODEC_ENCODES_PNG_WITH_RUST
+#define SK_CODEC_ENCODES_PNG_WITH_RUST
+#endif
+
 #ifndef SK_CODEC_ENCODES_WEBP
 #define SK_CODEC_ENCODES_WEBP
+#endif
+
+#ifndef SK_CODEC_USES_PNG_WITH_RUST_FOR_ANDROID
+#define SK_CODEC_USES_PNG_WITH_RUST_FOR_ANDROID
 #endif
 
 #ifndef SK_ENABLE_ANDROID_UTILS
@@ -69,10 +81,6 @@
 
 #ifndef SK_ENABLE_PRECOMPILE
 #define SK_ENABLE_PRECOMPILE
-#endif
-
-#ifndef SK_FONTMGR_FONTATIONS_AVAILABLE
-#define SK_FONTMGR_FONTATIONS_AVAILABLE
 #endif
 
 #ifndef SK_FONTMGR_FREETYPE_EMPTY_AVAILABLE
@@ -116,7 +124,7 @@
 #endif
 
 // Correct SK_BUILD_FOR flags that may have been set by
-// SkTypes.h/Android.bp
+// SkTypes.h/Android.gen.bp
 #ifndef SK_BUILD_FOR_UNIX
     #define SK_BUILD_FOR_UNIX
 #endif

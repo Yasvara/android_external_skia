@@ -10,13 +10,12 @@
 
 #include "include/core/SkRefCnt.h"
 #include "include/gpu/graphite/ContextOptions.h"
-#include "include/private/base/SkTArray.h"
-#include "include/private/base/SkTDArray.h"
-#include "src/base/SkSpinlock.h"
+#include "include/private/SkTArray.h"
+#include "include/private/SkTDArray.h"
 #include "src/core/SkLRUCache.h"
+#include "src/core/SkSpinlock.h"
 #include "src/gpu/ResourceKey.h"
 #include "src/gpu/graphite/GraphicsPipeline.h"
-#include "src/gpu/graphite/Log.h"
 #include "src/gpu/graphite/ResourceTypes.h"
 
 #include <functional>
@@ -77,6 +76,10 @@ public:
             SK_EXCLUDES(fSpinLock);
     uint16_t getEpoch() const SK_EXCLUDES(fSpinLock);
     void forceNextEpochOverflow() SK_EXCLUDES(fSpinLock);
+#endif
+
+#if defined(SK_DEBUG)
+    bool isResourceTracked(const Resource* resource) const;
 #endif
 
     struct PipelineStats {

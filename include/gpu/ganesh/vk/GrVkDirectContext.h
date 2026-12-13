@@ -9,11 +9,15 @@
 #define GrVkDirectContext_DEFINED
 
 #include "include/core/SkRefCnt.h"
-#include "include/private/base/SkAPI.h"
+#include "include/private/SkAPI.h"
 #include "include/private/gpu/vk/SkiaVulkan.h"
 
+#include <memory>
+
 class GrDirectContext;
+class SkContext;
 struct GrContextOptions;
+struct SkContextOptions;
 namespace skgpu {
 struct VulkanBackendContext;
 }
@@ -40,5 +44,14 @@ SK_API void EndVulkanExternalRecording(GrDirectContext*,
                                        void (*finishedProc)(void*) = nullptr,
                                        void* finishedContext = nullptr);
 }
+
+namespace SkContexts {
+
+// Creates a context wrapping a Ganesh GPU backend with Vulkan
+std::unique_ptr<SkContext> MakeGanesh(const skgpu::VulkanBackendContext& vkContext,
+                            const SkContextOptions& options);
+
+}  // namespace SkContexts
+
 
 #endif

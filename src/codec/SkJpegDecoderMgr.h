@@ -3,11 +3,6 @@
  *
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file.
-// QTI_BEGIN: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
- * Changes from Qualcomm Technologies, Inc. are provided under the following license:
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
- * SPDX-License-Identifier: BSD-3-Clause-Clear
-// QTI_END: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
  */
 
 #ifndef SkJpegDecoderMgr_DEFINED
@@ -15,29 +10,10 @@
 
 #include "include/codec/SkCodec.h"
 #include "include/private/SkEncodedInfo.h"
-#include "include/private/base/SkNoncopyable.h"
+#include "include/private/SkNoncopyable.h"
 #include "src/codec/SkJpegPriv.h"
 #include "src/codec/SkJpegSourceMgr.h"
 
-// QTI_BEGIN: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
-#ifdef QC_JPEG_MT
-#include <dlfcn.h>
-#include <pthread.h>
-struct qcJpegDecoder_Interface {
-    void *mQcJpegInterfaceHandler = nullptr;
-    void* (*mQcJpegInit)(jpeg_decompress_struct* cinfo, size_t src_size) = nullptr;
-    JDIMENSION (*mQcJpeg_read_scanlines)(void* handler, j_decompress_ptr cinfo,
-                                         JSAMPARRAY scanlines,
-                                         JDIMENSION max_lines) = nullptr;
-    void (*mQcJpegDestroy)(void* handler) = nullptr;
-    bool (*mQcIsJpegEnable)() = nullptr;
-    bool mAllSymbolsFound = false;
-    pthread_once_t mInitControl = PTHREAD_ONCE_INIT;
-};
-extern qcJpegDecoder_Interface QCJPEG_DECODER;
-#endif
-
-// QTI_END: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
 extern "C" {
     #include "jpeglib.h"  // NO_G3_REWRITE
 }
@@ -95,12 +71,6 @@ public:
     // Get the source manager.
     SkJpegSourceMgr* getSourceMgr();
 
-// QTI_BEGIN: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
-#ifdef QC_JPEG_MT
-    void* mQcJpeghandler = nullptr;
-#endif
-
-// QTI_END: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
 private:
     // Wrapper that calls into the full SkJpegSourceMgr interface.
     struct SourceMgr : jpeg_source_mgr {

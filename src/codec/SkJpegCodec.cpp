@@ -3,11 +3,6 @@
  *
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file.
-// QTI_BEGIN: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
- * Changes from Qualcomm Technologies, Inc. are provided under the following license:
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
- * SPDX-License-Identifier: BSD-3-Clause-Clear
-// QTI_END: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
  */
 
 #include "src/codec/SkJpegCodec.h"
@@ -23,8 +18,8 @@
 #include "include/core/SkStream.h"
 #include "include/core/SkTypes.h"
 #include "include/core/SkYUVAInfo.h"
-#include "include/private/base/SkAlign.h"
-#include "include/private/base/SkTemplates.h"
+#include "include/private/SkAlign.h"
+#include "include/private/SkTemplates.h"
 #include "modules/skcms/skcms.h"
 #include "src/codec/SkCodecPriv.h"
 #include "src/codec/SkJpegConstants.h"
@@ -39,7 +34,7 @@
 #endif  // SK_CODEC_DECODES_JPEG_GAINMAPS
 
 #include <array>
-#include <csetjmp>
+#include <setjmp.h>
 #include <cstring>
 #include <utility>
 
@@ -87,7 +82,7 @@ enum class SaveMarkers : bool {
 static std::tuple<SkCodec::Result, std::unique_ptr<JpegDecoderMgr>> read_header(
         SkStream* stream, SaveMarkers saveMarkers) {
     // Create a JpegDecoderMgr to own all of the decompress information
-    std::unique_ptr<JpegDecoderMgr> decoderMgr(new JpegDecoderMgr(stream));
+    auto decoderMgr = std::make_unique<JpegDecoderMgr>(stream);
 
     // libjpeg errors will be caught and reported here
     skjpeg_error_mgr::AutoPushJmpBuf jmp(decoderMgr->errorMgr());
@@ -452,19 +447,7 @@ SkCodec::Result SkJpegCodec::readRows(const SkImageInfo& dstInfo,
     }
 
     for (int y = 0; y < count; y++) {
-// QTI_BEGIN: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
-        uint32_t lines;
-#ifdef QC_JPEG_MT
-        if (QCJPEG_DECODER.mAllSymbolsFound && fDecoderMgr->mQcJpeghandler) {
-             lines = QCJPEG_DECODER.mQcJpeg_read_scanlines(fDecoderMgr->mQcJpeghandler,
-                                                           fDecoderMgr->dinfo(), &decodeDst, 1);
-        } else {
-#endif
-             lines = jpeg_read_scanlines(fDecoderMgr->dinfo(), &decodeDst, 1);
-#ifdef QC_JPEG_MT
-        }
-#endif
-// QTI_END: 2025-04-18: Performance: Perf: Add QC support for jpeg decode multithread.
+        uint32_t lines = jpeg_read_scanlines(fDecoderMgr->dinfo(), &decodeDst, 1);
         if (0 == lines) {
             *rowsDecoded = y;
             return kSuccess;

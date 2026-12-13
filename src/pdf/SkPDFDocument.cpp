@@ -4,13 +4,6 @@
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file.
  */
-// QTI_BEGIN: 2025-03-24: Performance: Perf: UI perf mode optimization
-/*
- * Changes from Qualcomm Innovation Center, Inc. are provided under the following license:
- * Copyright (c) 2025 Qualcomm Innovation Center, Inc. All rights reserved.
- * SPDX-License-Identifier: BSD-3-Clause-Clear
- */
-// QTI_END: 2025-03-24: Performance: Perf: UI perf mode optimization
 
 #include "include/docs/SkPDFDocument.h"
 
@@ -18,21 +11,21 @@
 #include "include/core/SkData.h"
 #include "include/core/SkImageInfo.h"
 #include "include/core/SkMatrix.h"
+#include "include/core/SkPoint.h"
 #include "include/core/SkRect.h"
 #include "include/core/SkSize.h"
+#include "include/core/SkSpan.h"
 #include "include/core/SkStream.h"
 #include "include/core/SkTypeface.h"
 #include "include/core/SkTypes.h"
-#include "include/private/base/SkMutex.h"
-#include "include/private/base/SkPoint_impl.h"
-#include "include/private/base/SkSemaphore.h"
-#include "include/private/base/SkSpan_impl.h"
-#include "include/private/base/SkTemplates.h"
-#include "include/private/base/SkThreadAnnotations.h"
-#include "include/private/base/SkTo.h"
-#include "src/base/SkUTF.h"
+#include "include/private/SkMutex.h"
+#include "include/private/SkSemaphore.h"
+#include "include/private/SkTemplates.h"
+#include "include/private/SkThreadAnnotations.h"
+#include "include/private/SkTo.h"
 #include "src/core/SkAdvancedTypefaceMetrics.h"
 #include "src/core/SkTHash.h"
+#include "src/core/SkUTF.h"
 #include "src/pdf/SkBitmapKey.h"
 #include "src/pdf/SkPDFBitmap.h"
 #include "src/pdf/SkPDFDevice.h"
@@ -57,17 +50,6 @@
 #include "include/docs/SkPDFJpegHelpers.h"
 #endif
 
-// QTI_BEGIN: 2025-03-24: Performance: Perf: UI perf mode optimization
-#include <cutils/properties.h>
-// QTI_END: 2025-03-24: Performance: Perf: UI perf mode optimization
-// QTI_BEGIN: 2025-06-16: Performance: Perf: Enable UI perf mode automatically according to pid am: edee381109 am: edee381109
-#include <sys/types.h>
-#include <unistd.h>
-// QTI_END: 2025-06-16: Performance: Perf: Enable UI perf mode automatically according to pid am: edee381109 am: edee381109
-// QTI_BEGIN: 2025-03-24: Performance: Perf: UI perf mode optimization
-#define UI_PERFMODE "debug.ui.perfmode.enable"
-
-// QTI_END: 2025-03-24: Performance: Perf: UI perf mode optimization
 // For use in SkCanvas::drawAnnotation
 const char* SkPDFGetElemIdKey() {
     static constexpr char key[] = "PDF_Node_Key";
@@ -728,18 +710,6 @@ void SkPDF::SetNodeId(SkCanvas* canvas, int elemId) {
 
 sk_sp<SkDocument> SkPDF::MakeDocument(SkWStream* stream, const SkPDF::Metadata& metadata) {
     SkPDF::Metadata meta = metadata;
-// QTI_BEGIN: 2025-03-24: Performance: Perf: UI perf mode optimization
-    if (meta.fCompressionLevel == SkPDF::Metadata::CompressionLevel::Default) {
-// QTI_END: 2025-03-24: Performance: Perf: UI perf mode optimization
-// QTI_BEGIN: 2025-06-16: Performance: Perf: Enable UI perf mode automatically according to pid am: edee381109 am: edee381109
-        int32_t ui_perfmode = property_get_int32(UI_PERFMODE, 0);
-        if (ui_perfmode > 0 && ui_perfmode == getpid()) {
-            meta.fCompressionLevel = SkPDF::Metadata::CompressionLevel::None;
-// QTI_END: 2025-06-16: Performance: Perf: Enable UI perf mode automatically according to pid am: edee381109 am: edee381109
-// QTI_BEGIN: 2025-03-24: Performance: Perf: UI perf mode optimization
-        }
-    }
-// QTI_END: 2025-03-24: Performance: Perf: UI perf mode optimization
     if (meta.fRasterDPI <= 0) {
         meta.fRasterDPI = 72.0f;
     }
